@@ -1,0 +1,266 @@
+@import "tailwindcss";
+
+/* 主题变量映射为 Tailwind 颜色工具类（bg-surface / text-ink / text-muted / border-line / text-neon 等） */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-neon: var(--neon);
+  --color-neon2: var(--neon2);
+  --font-sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+/* 浅色主题（默认）：正文对比度 ≥ 4.5:1，霓虹色取深色档 */
+:root {
+  --bg: #f5f7fc;
+  --surface: #ffffff;
+  --ink: #17203a;
+  --muted: #46527a;
+  --line: #d9e0ef;
+  --neon: #0e7490;
+  --neon2: #7c3aed;
+  --glow: rgba(14, 116, 144, 0.16);
+  --glow2: rgba(124, 58, 237, 0.12);
+  --grid-line: rgba(23, 32, 58, 0.055);
+  color-scheme: light;
+}
+
+/* 深色主题：跟随系统，炫酷效果在深色下最佳 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #070b14;
+    --surface: #0d1424;
+    --ink: #e9edf7;
+    --muted: #9daac8;
+    --line: #243356;
+    --neon: #22d3ee;
+    --neon2: #a78bfa;
+    --glow: rgba(34, 211, 238, 0.2);
+    --glow2: rgba(167, 139, 250, 0.16);
+    --grid-line: rgba(122, 162, 255, 0.075);
+    color-scheme: dark;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(60rem 40rem at 85% -10%, var(--glow), transparent 60%),
+    radial-gradient(50rem 36rem at -12% 35%, var(--glow2), transparent 62%),
+    var(--bg);
+  color: var(--ink);
+}
+
+/* 动态网格背景：纯 CSS，固定铺满、缓慢平移，不拦截交互 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(80rem 60rem at 50% 0%, black 30%, transparent 78%);
+  animation: grid-pan 90s linear infinite;
+}
+
+@keyframes grid-pan {
+  to {
+    background-position: 48px 96px;
+  }
+}
+
+/* 顶部导航 */
+.site-header {
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.brand {
+  background: linear-gradient(90deg, var(--neon), var(--neon2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.nav-link {
+  display: block;
+  padding: 0.4rem 0.85rem;
+  border-radius: 0.6rem;
+  color: var(--muted);
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.nav-link:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--neon) 10%, transparent);
+}
+
+.nav-link.active {
+  color: var(--neon);
+  font-weight: 600;
+}
+
+/* 移动端菜单：details/summary 原生键盘可达，零 JS */
+.nav-mobile summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  color: var(--ink);
+}
+
+.nav-mobile summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav-mobile[open] summary {
+  border-color: var(--neon);
+}
+
+/* Hero 标题：流动渐变字 */
+.hero-title {
+  background: linear-gradient(90deg, var(--neon), var(--neon2), var(--neon));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-flow 9s linear infinite;
+}
+
+@keyframes gradient-flow {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+/* 卡片：hover 上浮 + 发光描边 */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: var(--neon);
+  box-shadow: 0 0 0 1px var(--neon), 0 10px 32px var(--glow);
+}
+
+/* 按钮 */
+.btn-primary {
+  display: inline-block;
+  padding: 0.6rem 1.4rem;
+  border-radius: 0.8rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(90deg, var(--neon), var(--neon2));
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 26px var(--glow);
+}
+
+/* 浅色下渐变底按钮用深档霓虹色，白字对比度足够；深色下霓虹色较亮，改用深色字 */
+@media (prefers-color-scheme: dark) {
+  .btn-primary {
+    color: #06121f;
+  }
+}
+
+.btn-ghost {
+  display: inline-block;
+  padding: 0.6rem 1.4rem;
+  border-radius: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.btn-ghost:hover {
+  border-color: var(--neon);
+  box-shadow: 0 0 0 1px var(--neon);
+}
+
+/* 滚动入场：支持 view() 时间线的浏览器才启用，其余直接显示（渐进增强，零 JS） */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
+  }
+
+  @keyframes reveal-in {
+    from {
+      opacity: 0;
+      transform: translateY(26px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* 链接与焦点 */
+a {
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--neon);
+  border-radius: 0 0 0.6rem 0;
+}
+
+.skip-link:focus {
+  left: 0;
+}
+
+/* 尊重减弱动效偏好：关闭全部装饰性动画与过渡 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}

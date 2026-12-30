@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout title="关于" description="关于林某与这个站点。">
+  <h1 class="hero-title inline-block text-3xl font-black md:text-4xl">关于</h1>
+  <p class="mt-4 text-muted">我是{site.alias}，关注软件测试、AI 与网络安全。关于页{site.ui.building}</p>
+</BaseLayout>

@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout title="项目" description="林某的项目作品：泰百小站、AI 刷题小程序。">
+  <h1 class="hero-title inline-block text-3xl font-black md:text-4xl">项目</h1>
+  <p class="mt-4 text-muted">泰百小站与 AI 刷题小程序，项目详情{site.ui.building}</p>
+  <a class="card mt-6 block p-6" href={site.thaiAtlas.url} target="_blank" rel="noopener noreferrer">
+    <h2 class="text-xl font-bold">{site.thaiAtlas.name}</h2>
+    <p class="mt-2 text-muted">{site.thaiAtlas.desc}</p>
+  </a>
+</BaseLayout>
