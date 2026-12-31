@@ -11,32 +11,46 @@ const domains = Object.entries(site.domains);
 ---
 
 <BaseLayout title="首页">
-  <!-- 首屏：隧道背景 + 超大叠层标题 -->
+  <!-- 首屏：粒子成字 + 编排入场 + 双门 -->
   <section class="hero3">
-    <canvas id="tunnel" aria-hidden="true"></canvas>
-    <p class="hero-kicker2">林某 · 神秘小站 · 2026</p>
-    <h1 class="hero-title3"><span class="fill">神秘小站</span></h1>
+    <canvas id="hero-fx" aria-hidden="true"></canvas>
+    <p class="hero-kicker2" data-entrance>林某 · 神秘小站 · 2026</p>
+    <h1 class="hero-title3" id="hero-title">神秘小站</h1>
     <p class="hero-lede">在<em>测试 · AI · 安全</em>的交界处，记录每一次探索。</p>
-    <div class="hero-cta">
+    <div class="hero-cta" data-entrance>
       <a class="btn-primary" data-magnetic href="/knowledge/">进入知识库</a>
       <a class="btn-ghost" data-magnetic href={site.social.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </div>
+    <div class="doors">
+      <a class="door" href="/knowledge/">
+        <span class="door-for">KNOWLEDGE · 知识总结</span>
+        <span class="door-name">知识库</span>
+        <span class="door-for">测试 / AI / 安全，{allKnowledge.length} 篇持续更新</span>
+        <span class="door-go">进入 →</span>
+      </a>
+      <a class="door" href="/projects/">
+        <span class="door-for">WORKS · 做过的站</span>
+        <span class="door-name">项目</span>
+        <span class="door-for">{projects.length} 个已上线项目与折腾记录</span>
+        <span class="door-go">查看 →</span>
+      </a>
+    </div>
   </section>
 
-  <!-- 领域：巨大描边序号三栏 -->
-  <section class="bigsec">
-    <p class="bigsec-k">Topics · 写点什么</p>
-    <h2 class="bigsec-title">三个方向。</h2>
-    <p class="bigsec-sub">软件测试的方法与踩坑、AI 辅助的实战流程、网络安全的入门笔记——持续更新。</p>
+  <!-- 领域三栏：滚动逐条 -->
+  <section class="bigsec" data-reveal-group>
+    <p class="bigsec-k" data-reveal>Topics · 写点什么</p>
+    <h2 class="bigsec-title" data-reveal>三个方向。</h2>
+    <p class="bigsec-sub" data-reveal>软件测试的方法与踩坑、AI 辅助的实战流程、网络安全的入门笔记。</p>
     <div class="cols">
       {
         domains.slice(0, 3).map(([slug, label], i) => (
-          <div class="col">
+          <div class="col" data-reveal>
             <div class="col-no">{String(i + 1).padStart(2, '0')}</div>
             <div class="col-name">{label}</div>
             <ul class="col-list">
               {allKnowledge.filter((a) => a.data.domain === slug).map((a, j) => (
-                <li><span>{String(j + 1).padStart(2, '0')}</span><a href={`/knowledge/${slug}/${a.id}/`}>{a.data.title}</a></li>
+                <li data-reveal><span>{String(j + 1).padStart(2, '0')}</span><a href={`/knowledge/${slug}/${a.id}/`}>{a.data.title}</a></li>
               ))}
             </ul>
           </div>
@@ -45,14 +59,14 @@ const domains = Object.entries(site.domains);
     </div>
   </section>
 
-  <!-- 项目：行式大条目 -->
-  <section class="bigsec">
-    <p class="bigsec-k">Selected Works · 精选项目</p>
-    <h2 class="bigsec-title">做过的站。</h2>
+  <!-- 项目行式 -->
+  <section class="bigsec" data-reveal-group>
+    <p class="bigsec-k" data-reveal>Selected Works · 精选项目</p>
+    <h2 class="bigsec-title" data-reveal>做过的站。</h2>
     <div class="rows">
       {
         projects.map((p, i) => (
-          <a class="row-item" href={`/projects/${p.id}/`}>
+          <a class="row-item" data-reveal href={`/projects/${p.id}/`}>
             <span class="rno">{String(i + 1).padStart(2, '0')}</span>
             <span class="rtitle">{p.data.title}</span>
             <span class="rmeta">{site.statusLabels[p.data.status]}</span>
@@ -63,14 +77,14 @@ const domains = Object.entries(site.domains);
     </div>
   </section>
 
-  <!-- 最新知识：行式大条目 -->
-  <section class="bigsec">
-    <p class="bigsec-k">Latest · 最新知识</p>
-    <h2 class="bigsec-title">最近更新。</h2>
+  <!-- 最新知识行式 -->
+  <section class="bigsec" data-reveal-group>
+    <p class="bigsec-k" data-reveal>Latest · 最新知识</p>
+    <h2 class="bigsec-title" data-reveal>最近更新。</h2>
     <div class="rows">
       {
         latest.map((a, i) => (
-          <a class="row-item" href={`/knowledge/${a.data.domain}/${a.id}/`}>
+          <a class="row-item" data-reveal href={`/knowledge/${a.data.domain}/${a.id}/`}>
             <span class="rno">{String(i + 1).padStart(2, '0')}</span>
             <span class="rtitle">{a.data.title}</span>
             <span class="rmeta">{site.domains[a.data.domain]}</span>
@@ -81,13 +95,29 @@ const domains = Object.entries(site.domains);
     </div>
   </section>
 
+  <!-- 专题：透视预览 -->
+  <section class="bigsec" data-reveal-group>
+    <p class="bigsec-k" data-reveal>Side Quest · 专题</p>
+    <h2 class="bigsec-title" data-reveal>换个口味。</h2>
+    <div class="mt-8 grid items-center gap-8 md:grid-cols-[5fr_7fr]">
+      <div data-reveal>
+        <p class="text-lg font-bold">{site.thaiAtlas.name}</p>
+        <p class="mt-3 text-muted">{site.thaiAtlas.desc}</p>
+        <a class="btn-primary mt-6" data-magnetic href={site.thaiAtlas.url} target="_blank" rel="noopener noreferrer">进入小站 ↗</a>
+      </div>
+      <a class="shot cover-gradient block aspect-[16/9]" data-reveal href={site.thaiAtlas.url} target="_blank" rel="noopener noreferrer" aria-label={site.thaiAtlas.name}>
+        <span class="flex h-full items-center justify-center text-6xl font-black text-white/90">泰</span>
+      </a>
+    </div>
+  </section>
+
   <!-- 收尾 -->
-  <section class="bigsec" style="text-align:center">
-    <p class="bigsec-k">Say Hi</p>
-    <h2 class="bigsec-title">来逛逛。</h2>
-    <div class="hero-cta">
+  <section class="bigsec" style="text-align:center" data-reveal-group>
+    <p class="bigsec-k" data-reveal>Say Hi</p>
+    <h2 class="bigsec-title" data-reveal>来逛逛。</h2>
+    <div class="hero-cta" data-reveal>
       <a class="btn-primary" data-magnetic href="/about/">关于林某</a>
-      <a class="btn-ghost" data-magnetic href={site.thaiAtlas.url} target="_blank" rel="noopener noreferrer">泰百小站 ↗</a>
+      <a class="btn-ghost" data-magnetic href="/knowledge/">知识库</a>
     </div>
   </section>
 </BaseLayout>

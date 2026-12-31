@@ -3,6 +3,7 @@
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(pointer: fine)').matches;
+document.documentElement.classList.add('js');
 
 /* ---------- 滚动进度条 ---------- */
 const progress = document.getElementById('scroll-progress');
@@ -111,68 +112,114 @@ if (!reduced) {
   document.querySelectorAll<HTMLElement>('[data-scramble]').forEach((el) => io.observe(el));
 }
 
-/* ---------- 隧道背景（canvas，中心放射网格向纵深流动） ---------- */
-const tunnel = document.getElementById('tunnel') as HTMLCanvasElement | null;
-if (tunnel && !reduced) {
-  const ctx = tunnel.getContext('2d');
-  if (ctx) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const neon = getComputedStyle(document.documentElement).getPropertyValue('--neon').trim() || '#22d3ee';
-    let w = 0, h = 0;
-    const resize = () => {
-      w = tunnel.width = Math.floor(tunnel.clientWidth * dpr);
-      h = tunnel.height = Math.floor(tunnel.clientHeight * dpr);
-    };
-    resize();
-    window.addEventListener('resize', resize);
-    const RINGS = 26, SPOKES = 24;
-    let t = 0;
-    let running = true;
-    document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) loop(); });
-    const loop = () => {
-      if (!running) return;
-      t += 0.0035;
-      ctx.clearRect(0, 0, w, h);
-      const cx = w / 2, cy = h * 0.46;
-      const maxR = Math.hypot(w, h);
-      ctx.lineWidth = 1 * dpr;
-      // 放射辐条
-      ctx.strokeStyle = neon;
-      for (let s = 0; s < SPOKES; s++) {
-        const a = (s / SPOKES) * Math.PI * 2;
-        ctx.globalAlpha = 0.035;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.cos(a) * maxR, cy + Math.sin(a) * maxR);
-        ctx.stroke();
+/* ---------- 招牌：粒子成字（光点飞来拼成标题，鼠标冲散再聚回，静止停帧、划过唤醒） ---------- */
+const heroCanvas = document.getElementById('hero-fx') as HTMLCanvasElement | null;
+const heroTitle = document.getElementById('hero-title') as HTMLElement | null;
+if (heroCanvas && heroTitle && !reduced) {
+  const x = heroCanvas.getContext('2d');
+  if (x) {
+    heroTitle.classList.add('ghost');
+    const css = getComputedStyle(document.documentElement);
+    const neon = css.getPropertyValue('--neon').trim() || '#22d3ee';
+    const neon2 = css.getPropertyValue('--neon2').trim() || '#a78bfa';
+    const ink = css.getPropertyValue('--ink').trim() || '#e9edf7';
+    const bg = css.getPropertyValue('--bg').trim() || '#070b14';
+    const FF = getComputedStyle(heroTitle).fontFamily;
+    let W = 0, H = 0, D = 1, mob = false;
+    let P: { x: number; y: number; vx: number; vy: number; tx: number; ty: number; h: number }[] = [];
+    let mx = -9999, my = -9999, t0 = performance.now(), run = true, idle = false;
+    const build = () => {
+      D = Math.min(window.devicePixelRatio || 1, 1.5);
+      W = heroCanvas.clientWidth; H = heroCanvas.clientHeight;
+      heroCanvas.width = W * D; heroCanvas.height = H * D;
+      x.setTransform(D, 0, 0, D, 0, 0);
+      mob = W < 760;
+      const r = heroTitle.getBoundingClientRect(), h = heroCanvas.getBoundingClientRect();
+      const fs = parseFloat(getComputedStyle(heroTitle).fontSize);
+      const o = document.createElement('canvas'), q = o.getContext('2d')!;
+      o.width = W; o.height = H;
+      q.font = `900 ${fs}px ${FF}`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = '#fff';
+      q.fillText(heroTitle.textContent || '', r.left - h.left + r.width / 2, r.top - h.top + r.height / 2);
+      const d = q.getImageData(0, 0, W, H).data, st = mob ? 3 : 4, T: number[] = [];
+      for (let yy = 0; yy < H; yy += st) for (let ii = 0; ii < W; ii += st) if (d[(yy * W + ii) * 4 + 3] > 128) T.push(ii, yy);
+      const old = P; P = [];
+      for (let k = 0; k < T.length / 2; k++) {
+        const p = old[k] || { x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0, h: Math.random(), tx: 0, ty: 0 };
+        p.tx = T[k * 2]; p.ty = T[k * 2 + 1]; P.push(p);
       }
-      // 向纵深流动的同心环
-      for (let i = 0; i < RINGS; i++) {
-        const p = ((i / RINGS) + (t % 1)) % 1;
-        const r = Math.pow(p, 2.2) * maxR;
-        ctx.globalAlpha = Math.min(0.5, p * 0.5) * (1 - p * 0.3);
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-      requestAnimationFrame(loop);
+      x.fillStyle = bg; x.fillRect(0, 0, W, H);
+      t0 = performance.now(); idle = false;
     };
-    loop();
+    const wake = () => { if (idle && run) { idle = false; requestAnimationFrame(f); } };
+    build();
+    let rt: number; window.addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(() => { build(); wake(); }, 150); });
+    heroCanvas.parentElement?.addEventListener('pointermove', (e) => {
+      const h = heroCanvas.getBoundingClientRect(); mx = e.clientX - h.left; my = e.clientY - h.top; wake();
+    }, { passive: true });
+    heroCanvas.parentElement?.addEventListener('pointerleave', () => { mx = my = -9999; });
+    new IntersectionObserver((es) => { run = es[0].isIntersecting; if (run && !idle) requestAnimationFrame(f); }).observe(heroCanvas);
+    const R2 = mob ? 6000 : 14000, sz = mob ? 1.8 : 2.2;
+    function f(now: number) {
+      if (!run || !x) return;
+      const t = Math.max(0, (now - t0) / 1000);
+      let pull = Math.min(1, Math.max(0, (t - 0.25) / 1.5)); pull = pull * pull * (3 - 2 * pull);
+      x.globalAlpha = 0.28; x.fillStyle = bg; x.fillRect(0, 0, W, H); x.globalAlpha = 1;
+      const wh: typeof P = [], c1: typeof P = [], c2: typeof P = [];
+      let mv = 0;
+      for (const p of P) {
+        p.vx += (p.tx - p.x) * 0.012 * pull; p.vy += (p.ty - p.y) * 0.012 * pull;
+        if (pull < 1) { p.vx += (Math.random() - 0.5) * 0.6 * (1 - pull); p.vy += (Math.random() - 0.5) * 0.6 * (1 - pull); }
+        const ex = p.x - mx, ey = p.y - my, dd = ex * ex + ey * ey;
+        if (dd < R2) { const fz = (R2 - dd) / R2 * 3.2, l = Math.sqrt(dd) || 1; p.vx += ex / l * fz; p.vy += ey / l * fz; }
+        p.vx *= 0.86; p.vy *= 0.86; p.x += p.vx; p.y += p.vy;
+        const sp = Math.abs(p.vx) + Math.abs(p.vy); if (sp > mv) mv = sp;
+        (sp > 0.35 ? (p.h < 0.5 ? c1 : c2) : wh).push(p);
+      }
+      const dr = (arr: typeof P, col: string, a = 1) => { x.globalAlpha = a; x.fillStyle = col; for (const p of arr) x.fillRect(p.x, p.y, sz, sz); x.globalAlpha = 1; };
+      dr(wh, ink, 0.92); dr(c1, neon); dr(c2, neon2);
+      if (pull >= 1 && mv < 0.02) { x.fillStyle = bg; x.fillRect(0, 0, W, H); dr(P, ink, 0.92); idle = true; return; }
+      requestAnimationFrame(f);
+    }
+    requestAnimationFrame(f);
   }
 }
 
-/* ---------- Hero 立方体指针视差 ---------- */
-if (finePointer && !reduced) {
-  const orb = document.querySelector<HTMLElement>('[data-parallax]');
-  if (orb) {
-    const cube = orb.querySelector<HTMLElement>('.cube');
-    window.addEventListener('pointermove', (e) => {
-      const dx = (e.clientX / innerWidth - 0.5);
-      const dy = (e.clientY / innerHeight - 0.5);
-      orb.style.transform = `translate(${dx * 24}px, ${dy * 24}px)`;
-      if (cube) cube.style.animationPlayState = 'running';
-    }, { passive: true });
+/* ---------- 编排式入场 + 滚动逐条触发 ---------- */
+window.setTimeout(() => {
+  document.querySelectorAll('[data-entrance]').forEach((el, i) => {
+    (el as HTMLElement).style.transitionDelay = `${i * 120}ms`;
+    el.classList.add('in');
+  });
+}, 300);
+{
+  const groups = document.querySelectorAll('[data-reveal-group]');
+  groups.forEach((g) => {
+    g.querySelectorAll('[data-reveal]').forEach((el, i) => {
+      (el as HTMLElement).style.transitionDelay = `${Math.min(i, 8) * 70}ms`;
+    });
+  });
+  const io = new IntersectionObserver((es) => {
+    es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+}
+
+/* ---------- HUD 实时读数（滚动% / 指针坐标 / 时钟） ---------- */
+{
+  const hud = document.getElementById('hud');
+  if (hud && finePointer) {
+    const s = hud.querySelector('[data-hud-scroll]');
+    const c = hud.querySelector('[data-hud-coord]');
+    const k = hud.querySelector('[data-hud-clock]');
+    const pad = (n: number, w = 3) => String(n).padStart(w, '0');
+    const upd = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      if (s) s.textContent = `SCROLL ${pad(max > 0 ? Math.round(scrollY / max * 100) : 0)}%`;
+      if (k) k.textContent = new Date().toTimeString().slice(0, 8);
+    };
+    window.addEventListener('scroll', upd, { passive: true });
+    window.addEventListener('pointermove', (e) => { if (c) c.textContent = `X ${pad(e.clientX, 4)} Y ${pad(e.clientY, 4)}`; }, { passive: true });
+    setInterval(upd, 1000); upd();
   }
 }
 
