@@ -111,6 +111,20 @@ if (!reduced) {
   document.querySelectorAll<HTMLElement>('[data-scramble]').forEach((el) => io.observe(el));
 }
 
+/* ---------- Hero 立方体指针视差 ---------- */
+if (finePointer && !reduced) {
+  const orb = document.querySelector<HTMLElement>('[data-parallax]');
+  if (orb) {
+    const cube = orb.querySelector<HTMLElement>('.cube');
+    window.addEventListener('pointermove', (e) => {
+      const dx = (e.clientX / innerWidth - 0.5);
+      const dy = (e.clientY / innerHeight - 0.5);
+      orb.style.transform = `translate(${dx * 24}px, ${dy * 24}px)`;
+      if (cube) cube.style.animationPlayState = 'running';
+    }, { passive: true });
+  }
+}
+
 /* ---------- 粒子连线星空（canvas，空闲初始化、隐藏暂停） ---------- */
 const canvas = document.getElementById('fx-canvas') as HTMLCanvasElement | null;
 if (canvas && !reduced) {

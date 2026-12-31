@@ -25,6 +25,7 @@ const pageTitle = path === '/' ? site.name : `${title} · ${site.name}`;
     <div class="aurora" aria-hidden="true"></div>
     <canvas id="fx-canvas" aria-hidden="true"></canvas>
     <div id="scroll-progress" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
 
     <header class="site-header sticky top-0 z-10 border-b border-line">
       <div class="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-4 py-3">
@@ -74,7 +75,7 @@ const pageTitle = path === '/' ? site.name : `${title} · ${site.name}`;
       </div>
     </header>
 
-    <main id="main" class="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
+    <main id="main" class:list={['mx-auto w-full flex-1 px-4 py-10', path === '/' ? 'wide' : 'max-w-5xl']}>
       <slot />
     </main>
 
