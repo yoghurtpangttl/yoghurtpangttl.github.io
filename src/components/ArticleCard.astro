@@ -12,7 +12,7 @@ const href = `/knowledge/${domain}/${entry.id}/`;
 const dateText = date.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
 ---
 
-<article class="card reveal p-5">
+<article class="card tilt spot reveal p-5">
   <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
     <a href={`/knowledge/${domain}/`} class="chip">{site.domains[domain]}</a>
     <time datetime={date.toISOString()}>{dateText}</time>

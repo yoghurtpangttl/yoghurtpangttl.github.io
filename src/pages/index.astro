@@ -1,43 +1,93 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
 import { site } from '../data/site';
+
+const projects = (await getCollection('projects')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const allKnowledge = (await getCollection('knowledge', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const latest = allKnowledge.slice(0, 3);
+const domainCount = Object.keys(site.domains).length;
+const ticker = [...Object.values(site.domains), '知识总结', '经验学习', '兴趣爱好', '持续更新'];
 ---
 
 <BaseLayout title="首页">
-  <section class="py-12 text-center md:py-20">
-    <p class="badge">你好，我是{site.alias}</p>
-    <h1 class="hero-title mt-6 text-4xl font-black tracking-tight md:text-6xl">{site.name}</h1>
-    <p class="mt-6 text-lg text-muted">{site.tagline}</p>
-    <div class="mt-9 flex flex-wrap justify-center gap-3">
-      <a class="btn-primary" href={site.social.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a class="btn-ghost" href="/knowledge/">逛知识库</a>
+  <section class="relative overflow-hidden py-14 text-center md:py-24">
+    <div class="halo" aria-hidden="true"></div>
+    <p class="badge relative">你好，我是{site.alias}</p>
+    <h1 class="hero-title glitch relative mt-6 text-4xl font-black tracking-tight md:text-6xl" data-text={site.name}>
+      {site.name}
+    </h1>
+    <p class="relative mt-6 text-lg text-muted" data-scramble={site.tagline}>{site.tagline}</p>
+    <div class="relative mt-9 flex flex-wrap justify-center gap-3">
+      <a class="btn-primary" data-magnetic href={site.social.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a class="btn-ghost" data-magnetic href="/knowledge/">逛知识库</a>
     </div>
   </section>
 
-  <section class="reveal" aria-labelledby="topic-heading">
-    <h2 id="topic-heading" class="text-sm font-semibold tracking-widest text-muted">专题</h2>
-    <a
-      class="card mt-3 block p-6"
-      href={site.thaiAtlas.url}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <h3 class="text-xl font-bold">{site.thaiAtlas.name} · 泰国 GL 知识图谱</h3>
-      <p class="mt-2 text-muted">{site.thaiAtlas.desc}</p>
-      <p class="mt-3 text-sm font-semibold text-neon">进入小站 →</p>
-    </a>
-  </section>
-
-  <section class="mt-10 grid gap-4 md:grid-cols-2" aria-label="内容板块">
-    <div class="card reveal p-6">
-      <h2 class="text-xl font-bold">知识库</h2>
-      <p class="mt-2 text-muted">软件测试 / AI / 网络安全，首批 5 篇{site.ui.building}</p>
-      <a href="/knowledge/" class="mt-4 inline-block text-sm font-semibold text-neon">前往知识库 →</a>
+  <div class="marquee mb-10 text-sm text-muted" aria-hidden="true">
+    <div class="marquee-track">
+      {[...ticker, ...ticker].map((t) => <span class="whitespace-nowrap">✦ {t}</span>)}
     </div>
-    <div class="card reveal p-6">
-      <h2 class="text-xl font-bold">项目</h2>
-      <p class="mt-2 text-muted">泰百小站与 AI 刷题小程序，两个已上线项目。</p>
-      <a href="/projects/" class="mt-4 inline-block text-sm font-semibold text-neon">前往项目 →</a>
+  </div>
+
+  <section class="bento" aria-label="站点概览">
+    <div class="bento-cell spot md:col-span-4 md:row-span-2">
+      <h2 class="text-xl font-bold">关于{site.alias}</h2>
+      <p class="mt-3 leading-relaxed text-muted">
+        一名在测试与 AI 交叉地带摸索的学生。这里沉淀我的知识总结、经验学习与兴趣爱好：
+        把踩过的坑写成可复用的方法，把做过的项目留成可回看的记录。
+      </p>
+      <p class="mt-4 flex flex-wrap gap-2">
+        {Object.entries(site.domains).map(([slug, label]) => (
+          <a href={`/knowledge/${slug}/`} class="chip hover:border-neon hover:text-neon">{label}</a>
+        ))}
+      </p>
+      <a href="/about/" class="mt-5 inline-block text-sm font-semibold text-neon">更多关于我 →</a>
+    </div>
+
+    <div class="bento-cell spot md:col-span-2">
+      <h2 class="text-sm font-semibold tracking-widest text-muted">当前库存</h2>
+      <p class="mt-3 grid grid-cols-3 gap-2 text-center">
+        <span><b class="block text-2xl font-black text-neon">{projects.length}</b><span class="text-xs text-muted">项目</span></span>
+        <span><b class="block text-2xl font-black text-neon2">{allKnowledge.length}</b><span class="text-xs text-muted">文章</span></span>
+        <span><b class="block text-2xl font-black text-neon">{domainCount}</b><span class="text-xs text-muted">领域</span></span>
+      </p>
+    </div>
+
+    <div class="bento-cell spot md:col-span-2">
+      <h2 class="text-sm font-semibold tracking-widest text-muted">找到我</h2>
+      <p class="mt-3 text-muted">代码与折腾记录都在 GitHub。</p>
+      <a class="btn-ghost mt-4" data-magnetic href={site.social.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </div>
+
+    {projects.map((p) => (
+      <div class="md:col-span-3">
+        <ProjectCard entry={p} />
+      </div>
+    ))}
+
+    <div class="bento-cell spot md:col-span-4">
+      <h2 class="text-sm font-semibold tracking-widest text-muted">最新知识</h2>
+      <ul class="mt-3 space-y-3">
+        {latest.map((a) => (
+          <li>
+            <a href={`/knowledge/${a.data.domain}/${a.id}/`} class="group flex items-baseline justify-between gap-3">
+              <span class="font-semibold group-hover:text-neon">{a.data.title}</span>
+              <span class="shrink-0 text-xs text-muted">{site.domains[a.data.domain]}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a href="/knowledge/" class="mt-4 inline-block text-sm font-semibold text-neon">全部文章 →</a>
+    </div>
+
+    <div class="bento-cell spot md:col-span-2">
+      <h2 class="text-sm font-semibold tracking-widest text-muted">专题</h2>
+      <p class="mt-3 font-semibold">{site.thaiAtlas.name}</p>
+      <p class="mt-1 text-sm text-muted">{site.thaiAtlas.desc}</p>
+      <a href={site.thaiAtlas.url} target="_blank" rel="noopener noreferrer" class="mt-4 inline-block text-sm font-semibold text-neon">进入小站 ↗</a>
     </div>
   </section>
 </BaseLayout>
