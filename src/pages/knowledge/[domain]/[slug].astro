@@ -1,0 +1,98 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { site } from '../../../data/site';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('knowledge', ({ data }) => !data.draft);
+  return entries.map((entry) => ({
+    params: { domain: entry.data.domain, slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const { title, description, date, updated, domain, tags } = entry.data;
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const all = (await getCollection('knowledge', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.date.getTime() - b.data.date.getTime()
+);
+const idx = all.findIndex((e) => e.id === entry.id);
+const prev = idx > 0 ? all[idx - 1] : null;
+const next = idx < all.length - 1 ? all[idx + 1] : null;
+const linkOf = (e: typeof entry) => `/knowledge/${e.data.domain}/${e.id}/`;
+const fmt = (d: Date) => d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+
+<BaseLayout title={title} description={description}>
+  <p class="text-sm text-muted">
+    <a href="/knowledge/" class="hover:text-neon">知识库</a> /
+    <a href={`/knowledge/${domain}/`} class="hover:text-neon">{site.domains[domain]}</a>
+  </p>
+  <h1 class="mt-3 text-3xl font-black leading-tight md:text-4xl">{title}</h1>
+  <p class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
+    <time datetime={date.toISOString()}>{fmt(date)}</time>
+    {updated && <span>更新于 {fmt(updated)}</span>}
+    <span class="flex flex-wrap gap-2">
+      {tags.map((tag) => <a href={`/knowledge/tag/${tag}/`} class="tag-link">#{tag}</a>)}
+    </span>
+  </p>
+
+  {
+    toc.length > 0 && (
+      <details class="toc-mobile card mt-6 p-4">
+        <summary class="cursor-pointer font-semibold">目录</summary>
+        <nav aria-label="文章目录" class="mt-3">
+          {toc.map((h) => (
+            <a href={`#${h.slug}`} class:list={['toc-link', `depth-${h.depth}`]}>
+              {h.text}
+            </a>
+          ))}
+        </nav>
+      </details>
+    )
+  }
+
+  <div class="article-grid mt-8">
+    <article class="prose">
+      <Content />
+    </article>
+    {
+      toc.length > 0 && (
+        <aside class="toc-aside" aria-label="文章目录">
+          <h2 class="text-sm font-semibold tracking-widest text-muted">目录</h2>
+          <nav class="mt-3">
+            {toc.map((h) => (
+              <a href={`#${h.slug}`} class:list={['toc-link', `depth-${h.depth}`]}>
+                {h.text}
+              </a>
+            ))}
+          </nav>
+        </aside>
+      )
+    }
+  </div>
+
+  <nav class="mt-12 grid gap-4 border-t border-line pt-6 sm:grid-cols-2" aria-label="上一篇 / 下一篇">
+    {
+      prev ? (
+        <a href={linkOf(prev)} class="card p-4 hover:text-neon">
+          <span class="text-xs text-muted">上一篇</span>
+          <span class="mt-1 block font-semibold">{prev.data.title}</span>
+        </a>
+      ) : (
+        <span />
+      )
+    }
+    {
+      next && (
+        <a href={linkOf(next)} class="card p-4 text-right hover:text-neon">
+          <span class="text-xs text-muted">下一篇</span>
+          <span class="mt-1 block font-semibold">{next.data.title}</span>
+        </a>
+      )
+    }
+  </nav>
+</BaseLayout>

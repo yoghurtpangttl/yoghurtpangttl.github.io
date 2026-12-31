@@ -1,0 +1,53 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ArticleCard from './ArticleCard.astro';
+import { site } from '../data/site';
+
+interface Props {
+  entries: CollectionEntry<'knowledge'>[];
+  activeDomain?: string | null;
+}
+
+const { entries, activeDomain = null } = Astro.props;
+const domainKeys = Object.keys(site.domains) as (keyof typeof site.domains)[];
+const counts = Object.fromEntries(domainKeys.map((k) => [k, entries.filter((e) => e.data.domain === k).length]));
+const shown = activeDomain ? entries.filter((e) => e.data.domain === activeDomain) : entries;
+---
+
+<div class="mt-8 grid gap-8 md:grid-cols-[180px_1fr]">
+  <aside aria-label="领域筛选">
+    <h2 class="text-sm font-semibold tracking-widest text-muted">领域</h2>
+    <ul class="mt-3 flex flex-wrap gap-2 md:flex-col md:gap-1">
+      <li>
+        <a class:list={['domain-link', { active: !activeDomain }]} href="/knowledge/" aria-current={!activeDomain ? 'page' : undefined}>
+          全部 <span class="text-xs text-muted">{entries.length}</span>
+        </a>
+      </li>
+      {
+        domainKeys.map((key) => (
+          <li>
+            <a
+              class:list={['domain-link', { active: activeDomain === key }]}
+              href={`/knowledge/${key}/`}
+              aria-current={activeDomain === key ? 'page' : undefined}
+            >
+              {site.domains[key]} <span class="text-xs text-muted">{counts[key]}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </aside>
+
+  <div>
+    {
+      shown.length > 0 ? (
+        <div class="grid gap-4">
+          {shown.map((entry) => <ArticleCard entry={entry} />)}
+        </div>
+      ) : (
+        <p class="card p-8 text-center text-muted">{site.ui.knowledgeEmpty}</p>
+      )
+    }
+  </div>
+</div>

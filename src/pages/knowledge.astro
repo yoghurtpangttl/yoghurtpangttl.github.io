@@ -1,9 +1,15 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site } from '../data/site';
+import KnowledgeBrowser from '../components/KnowledgeBrowser.astro';
+
+const entries = (await getCollection('knowledge', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
 ---
 
 <BaseLayout title="知识库" description="林某的知识库：软件测试、AI、网络安全方向的学习总结。">
   <h1 class="hero-title inline-block text-3xl font-black md:text-4xl">知识库</h1>
-  <p class="mt-4 text-muted">软件测试 / AI / 网络安全，首批 5 篇{site.ui.building}</p>
+  <p class="mt-4 text-muted">软件测试 / AI / 网络安全的学习总结与实践复盘。</p>
+  <KnowledgeBrowser entries={entries} />
 </BaseLayout>

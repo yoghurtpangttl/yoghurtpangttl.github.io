@@ -251,6 +251,237 @@ a {
   left: 0;
 }
 
+/* 标签 / 领域 / 状态小部件 */
+.chip {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+.tag-link {
+  color: var(--neon);
+}
+
+.tag-link:hover {
+  text-decoration: underline;
+}
+
+.domain-link {
+  display: block;
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.6rem;
+  color: var(--muted);
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.domain-link:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--neon) 10%, transparent);
+}
+
+.domain-link.active {
+  color: var(--neon);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--neon) 12%, transparent);
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.status-online {
+  color: var(--neon);
+  border: 1px solid var(--neon);
+}
+
+.status-wip {
+  color: var(--neon2);
+  border: 1px solid var(--neon2);
+}
+
+.status-archived {
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+/* 无封面图时的纯 CSS 渐变封面 */
+.cover-gradient {
+  background:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(135deg, var(--neon), var(--neon2));
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+}
+
+/* 文章页：正文 + 右侧目录（≥1024px），移动端目录折叠到正文顶部 */
+.article-grid {
+  display: grid;
+  gap: 2.5rem;
+}
+
+@media (min-width: 1024px) {
+  .article-grid {
+    grid-template-columns: minmax(0, 1fr) 220px;
+  }
+}
+
+.toc-aside {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .toc-aside {
+    display: block;
+    position: sticky;
+    top: 5rem;
+    align-self: start;
+    max-height: calc(100vh - 6rem);
+    overflow: auto;
+  }
+}
+
+.toc-mobile {
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .toc-mobile {
+    display: none;
+  }
+}
+
+.toc-link {
+  display: block;
+  padding: 0.2rem 0.5rem;
+  border-left: 2px solid var(--line);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.toc-link:hover {
+  color: var(--neon);
+  border-left-color: var(--neon);
+}
+
+.toc-link.depth-3 {
+  padding-left: 1.25rem;
+}
+
+/* Markdown 正文排版 */
+.prose {
+  line-height: 1.85;
+  overflow-wrap: break-word;
+}
+
+.prose > * + * {
+  margin-top: 1.1em;
+}
+
+.prose h2 {
+  margin-top: 2.2em;
+  font-size: 1.4rem;
+  font-weight: 800;
+  padding-left: 0.7rem;
+  border-left: 3px solid var(--neon);
+}
+
+.prose h3 {
+  margin-top: 1.6em;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.prose a {
+  color: var(--neon);
+  text-decoration: underline;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.5em;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li + li {
+  margin-top: 0.35em;
+}
+
+.prose blockquote {
+  padding: 0.6em 1em;
+  border-left: 3px solid var(--neon2);
+  background: color-mix(in srgb, var(--neon2) 8%, transparent);
+  border-radius: 0 0.5rem 0.5rem 0;
+  color: var(--muted);
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  padding: 0.15em 0.4em;
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, var(--neon) 12%, transparent);
+}
+
+.prose pre {
+  padding: 1rem 1.2rem;
+  border-radius: 0.8rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow-x: auto;
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.prose th,
+.prose td {
+  border: 1px solid var(--line);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.prose th {
+  background: color-mix(in srgb, var(--neon) 8%, transparent);
+  font-weight: 700;
+}
+
+.prose hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 2em 0;
+}
+
+.prose strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
 /* 尊重减弱动效偏好：关闭全部装饰性动画与过渡 */
 @media (prefers-reduced-motion: reduce) {
   *,
