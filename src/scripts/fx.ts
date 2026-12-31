@@ -111,6 +111,57 @@ if (!reduced) {
   document.querySelectorAll<HTMLElement>('[data-scramble]').forEach((el) => io.observe(el));
 }
 
+/* ---------- 隧道背景（canvas，中心放射网格向纵深流动） ---------- */
+const tunnel = document.getElementById('tunnel') as HTMLCanvasElement | null;
+if (tunnel && !reduced) {
+  const ctx = tunnel.getContext('2d');
+  if (ctx) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const neon = getComputedStyle(document.documentElement).getPropertyValue('--neon').trim() || '#22d3ee';
+    let w = 0, h = 0;
+    const resize = () => {
+      w = tunnel.width = Math.floor(tunnel.clientWidth * dpr);
+      h = tunnel.height = Math.floor(tunnel.clientHeight * dpr);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+    const RINGS = 26, SPOKES = 24;
+    let t = 0;
+    let running = true;
+    document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) loop(); });
+    const loop = () => {
+      if (!running) return;
+      t += 0.0035;
+      ctx.clearRect(0, 0, w, h);
+      const cx = w / 2, cy = h * 0.46;
+      const maxR = Math.hypot(w, h);
+      ctx.lineWidth = 1 * dpr;
+      // 放射辐条
+      ctx.strokeStyle = neon;
+      for (let s = 0; s < SPOKES; s++) {
+        const a = (s / SPOKES) * Math.PI * 2;
+        ctx.globalAlpha = 0.035;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(a) * maxR, cy + Math.sin(a) * maxR);
+        ctx.stroke();
+      }
+      // 向纵深流动的同心环
+      for (let i = 0; i < RINGS; i++) {
+        const p = ((i / RINGS) + (t % 1)) % 1;
+        const r = Math.pow(p, 2.2) * maxR;
+        ctx.globalAlpha = Math.min(0.5, p * 0.5) * (1 - p * 0.3);
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    };
+    loop();
+  }
+}
+
 /* ---------- Hero 立方体指针视差 ---------- */
 if (finePointer && !reduced) {
   const orb = document.querySelector<HTMLElement>('[data-parallax]');

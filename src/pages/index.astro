@@ -1,108 +1,93 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ProjectCard from '../components/ProjectCard.astro';
 import { getCollection } from 'astro:content';
 import { site } from '../data/site';
 
 const projects = (await getCollection('projects')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const allKnowledge = (await getCollection('knowledge', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-const latest = allKnowledge.slice(0, 4);
-const domainCount = Object.keys(site.domains).length;
-const ticker = [...Object.values(site.domains), '知识总结', '经验学习', '兴趣爱好', '持续更新'];
+const latest = allKnowledge.slice(0, 5);
+const domains = Object.entries(site.domains);
 ---
 
 <BaseLayout title="首页">
-  <!-- Hero：超大排版 + 玻璃立方体 + 刻度装饰 -->
-  <section class="hero2">
-    <div class="hero-frame" aria-hidden="true">
-      <span class="tick" style="top:4%;left:0">N 25°16′ / GUILIN</span>
-      <span class="tick" style="top:4%;right:0">EST. 2026</span>
-      <span class="tick" style="bottom:6%;left:0">SCROLL ↓</span>
-      <span class="tick" style="bottom:6%;right:0">v2.0 / NEON</span>
-    </div>
-
-    <div class="grid w-full items-center gap-10 md:grid-cols-[1.4fr_1fr]">
-      <div>
-        <p class="hero-kicker">Portfolio · Knowledge · Playground</p>
-        <h1 class="hero-title2 mt-5">
-          <span class="hero-line-solid glitch" data-text="林某的">林某的</span>
-          <span class="hero-line-outline">神秘小站</span>
-          <span class="hero-line-outline stroke-2" aria-hidden="true">神秘小站</span>
-        </h1>
-        <p class="mt-7 max-w-md text-muted" data-scramble={site.tagline}>{site.tagline}</p>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a class="btn-primary" data-magnetic href="/knowledge/">进入知识库</a>
-          <a class="btn-ghost" data-magnetic href={site.social.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-        </div>
-      </div>
-
-      <div class="orb mx-auto" data-parallax>
-        <div class="orb-glow" aria-hidden="true"></div>
-        <div class="orb-ring" aria-hidden="true"></div>
-        <div class="orb-ring r2" aria-hidden="true"></div>
-        <div class="cube" aria-hidden="true">
-          <span class="face f1"></span><span class="face f2"></span><span class="face f3"></span>
-          <span class="face f4"></span><span class="face f5"></span><span class="face f6"></span>
-        </div>
-      </div>
+  <!-- 首屏：隧道背景 + 超大叠层标题 -->
+  <section class="hero3">
+    <canvas id="tunnel" aria-hidden="true"></canvas>
+    <p class="hero-kicker2">林某 · 神秘小站 · 2026</p>
+    <h1 class="hero-title3"><span class="fill">神秘小站</span></h1>
+    <p class="hero-lede">在<em>测试 · AI · 安全</em>的交界处，记录每一次探索。</p>
+    <div class="hero-cta">
+      <a class="btn-primary" data-magnetic href="/knowledge/">进入知识库</a>
+      <a class="btn-ghost" data-magnetic href={site.social.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </div>
   </section>
 
-  <div class="marquee mb-4 text-sm text-muted" aria-hidden="true">
-    <div class="marquee-track">
-      {[...ticker, ...ticker].map((t) => <span class="whitespace-nowrap">✦ {t}</span>)}
-    </div>
-  </div>
-
-  <!-- 01 关于 -->
-  <div class="sec-head"><span class="sec-index">01</span><h2 class="sec-title">关于{site.alias}</h2></div>
-  <section class="bento">
-    <div class="bento-cell spot md:col-span-4">
-      <p class="leading-relaxed text-muted">
-        一名在测试与 AI 交叉地带摸索的学生。这里沉淀我的知识总结、经验学习与兴趣爱好：
-        把踩过的坑写成可复用的方法，把做过的项目留成可回看的记录。
-      </p>
-      <p class="mt-4 flex flex-wrap gap-2">
-        {Object.entries(site.domains).map(([slug, label]) => (
-          <a href={`/knowledge/${slug}/`} class="chip hover:border-neon hover:text-neon">{label}</a>
-        ))}
-      </p>
-      <a href="/about/" class="mt-5 inline-block text-sm font-semibold text-neon">更多关于我 →</a>
-    </div>
-    <div class="bento-cell conic-frame spot md:col-span-2">
-      <h2 class="text-sm font-semibold tracking-widest text-muted">当前库存</h2>
-      <p class="mt-3 grid grid-cols-3 gap-2 text-center">
-        <span><b class="block text-2xl font-black text-neon">{projects.length}</b><span class="text-xs text-muted">项目</span></span>
-        <span><b class="block text-2xl font-black text-neon2">{allKnowledge.length}</b><span class="text-xs text-muted">文章</span></span>
-        <span><b class="block text-2xl font-black text-neon">{domainCount}</b><span class="text-xs text-muted">领域</span></span>
-      </p>
+  <!-- 领域：巨大描边序号三栏 -->
+  <section class="bigsec">
+    <p class="bigsec-k">Topics · 写点什么</p>
+    <h2 class="bigsec-title">三个方向。</h2>
+    <p class="bigsec-sub">软件测试的方法与踩坑、AI 辅助的实战流程、网络安全的入门笔记——持续更新。</p>
+    <div class="cols">
+      {
+        domains.slice(0, 3).map(([slug, label], i) => (
+          <div class="col">
+            <div class="col-no">{String(i + 1).padStart(2, '0')}</div>
+            <div class="col-name">{label}</div>
+            <ul class="col-list">
+              {allKnowledge.filter((a) => a.data.domain === slug).map((a, j) => (
+                <li><span>{String(j + 1).padStart(2, '0')}</span><a href={`/knowledge/${slug}/${a.id}/`}>{a.data.title}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
     </div>
   </section>
 
-  <!-- 02 项目 -->
-  <div class="sec-head"><span class="sec-index">02</span><h2 class="sec-title">精选项目</h2><span class="vertical-tag ml-auto hidden md:block">SELECTED WORKS</span></div>
-  <section class="grid gap-5 md:grid-cols-2">
-    {projects.map((p) => <ProjectCard entry={p} />)}
+  <!-- 项目：行式大条目 -->
+  <section class="bigsec">
+    <p class="bigsec-k">Selected Works · 精选项目</p>
+    <h2 class="bigsec-title">做过的站。</h2>
+    <div class="rows">
+      {
+        projects.map((p, i) => (
+          <a class="row-item" href={`/projects/${p.id}/`}>
+            <span class="rno">{String(i + 1).padStart(2, '0')}</span>
+            <span class="rtitle">{p.data.title}</span>
+            <span class="rmeta">{site.statusLabels[p.data.status]}</span>
+            <span class="rarrow">↗</span>
+          </a>
+        ))
+      }
+    </div>
   </section>
 
-  <!-- 03 最新知识 -->
-  <div class="sec-head"><span class="sec-index">03</span><h2 class="sec-title">最新知识</h2><a href="/knowledge/" class="ml-auto text-sm font-semibold text-neon">全部 →</a></div>
-  <section class="grid gap-3">
-    {latest.map((a, i) => (
-      <a href={`/knowledge/${a.data.domain}/${a.id}/`} class="bento-cell spot group flex items-center gap-4 py-4">
-        <span class="font-mono text-sm text-muted">{String(i + 1).padStart(2, '0')}</span>
-        <span class="flex-1 font-semibold group-hover:text-neon">{a.data.title}</span>
-        <span class="chip shrink-0 text-xs">{site.domains[a.data.domain]}</span>
-      </a>
-    ))}
+  <!-- 最新知识：行式大条目 -->
+  <section class="bigsec">
+    <p class="bigsec-k">Latest · 最新知识</p>
+    <h2 class="bigsec-title">最近更新。</h2>
+    <div class="rows">
+      {
+        latest.map((a, i) => (
+          <a class="row-item" href={`/knowledge/${a.data.domain}/${a.id}/`}>
+            <span class="rno">{String(i + 1).padStart(2, '0')}</span>
+            <span class="rtitle">{a.data.title}</span>
+            <span class="rmeta">{site.domains[a.data.domain]}</span>
+            <span class="rarrow">↗</span>
+          </a>
+        ))
+      }
+    </div>
   </section>
 
-  <!-- 04 专题 -->
-  <div class="sec-head"><span class="sec-index">04</span><h2 class="sec-title">专题</h2></div>
-  <a class="bento-cell conic-frame spot group block" href={site.thaiAtlas.url} target="_blank" rel="noopener noreferrer">
-    <p class="text-lg font-bold">{site.thaiAtlas.name}</p>
-    <p class="mt-2 text-muted">{site.thaiAtlas.desc}</p>
-    <p class="mt-4 text-sm font-semibold text-neon">进入小站 ↗</p>
-  </a>
+  <!-- 收尾 -->
+  <section class="bigsec" style="text-align:center">
+    <p class="bigsec-k">Say Hi</p>
+    <h2 class="bigsec-title">来逛逛。</h2>
+    <div class="hero-cta">
+      <a class="btn-primary" data-magnetic href="/about/">关于林某</a>
+      <a class="btn-ghost" data-magnetic href={site.thaiAtlas.url} target="_blank" rel="noopener noreferrer">泰百小站 ↗</a>
+    </div>
+  </section>
 </BaseLayout>
